@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>統編快速查詢</title>
+  <style>
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",Arial; padding:16px; line-height:1.5}
+    input,button{font-size:18px; padding:12px; width:100%; box-sizing:border-box}
+    button{margin-top:10px}
+    .hint{color:#555; font-size:14px; margin-top:10px}
+    .warn{color:#b00020; font-size:14px; margin-top:10px}
+  </style>
+</head>
+<body>
+  <h2>統編快速查詢</h2>
+
+  <label for="ubn">輸入統編（8 碼）</label>
+  <input id="ubn" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="例如：12345678" />
+
+  <button id="btnFindbiz">1) 商工登記公示資料查詢</button>
+  <button id="btnEtaxTax">2) 稅籍登記資料公示查詢</button>
+  <button id="btnEtaxInvoice">3) 是否使用統一發票行號查詢</button>
+
+  <div class="hint">
+    輸入統編後點按鈕，會開啟政府查詢網站。<br>
+    稅務網站有圖形驗證碼，需手動輸入。
+  </div>
+  <div class="warn" id="msg"></div>
+
+<script>
+  const ubnEl = document.getElementById("ubn");
+  const msgEl = document.getElementById("msg");
+
+  function getUbn() {
+    const ubn = (ubnEl.value || "").trim();
+    if (!/^\d{8}$/.test(ubn)) {
+      msgEl.textContent = "統編需為 8 碼數字";
+      return null;
+    }
+    msgEl.textContent = "";
+    localStorage.setItem("last_ubn", ubn);
+    return ubn;
+  }
+
+  const last = localStorage.getItem("last_ubn");
+  if (last) ubnEl.value = last;
+
+  const URL_FINDBIZ = "https://findbiz.nat.gov.tw/";
+  const URL_ETAX_TAX = "https://www.etax.nat.gov.tw/etwmain/etw113w1/ban/query";
+  const URL_ETAX_INVOICE = "https://www.etax.nat.gov.tw/etwmain/etw113w3/ban/query";
+
+  document.getElementById("btnFindbiz").onclick = () => {
+    if (!getUbn()) return;
+    window.open(URL_FINDBIZ, "_blank");
+  };
+
+  document.getElementById("btnEtaxTax").onclick = () => {
+    if (!getUbn()) return;
+    window.open(URL_ETAX_TAX, "_blank");
+  };
+
+  document.getElementById("btnEtaxInvoice").onclick = () => {
+    if (!getUbn()) return;
+    window.open(URL_ETAX_INVOICE, "_blank");
+  };
+</script>
+</body>
+</html>
